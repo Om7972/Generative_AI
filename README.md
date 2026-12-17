@@ -1,105 +1,105 @@
-# MediGuide AI 🩺 ✨
+# MediGuide AI
 
-**MediGuide AI** is an advanced MERN-stack medical application utilizing Generative AI to provide state-of-the-art health insights, medication adherence tracking, and personalized risk analysis. Designed with an ultra-premium dynamic UI, it integrates with OpenAI, Groq (Llama 3.1), and Gemini to deliver highly reliable, AI-driven guidance via a graceful fallback framework.
+MediGuide AI is a medication and personal health tracking application. It helps users keep a medication list, track doses, review health information, and organize reports. AI generated guidance is optional and informational; it is not a diagnosis or a substitute for a clinician or pharmacist.
 
----
+## Features
 
-## 🚀 Key Features
+- Account registration and login with hashed passwords and JWT authentication.
+- Personal medication list with create, update, and delete operations.
+- Dose adherence tracking, reminders, health profile, and dashboard summaries.
+- Optional AI health coach, risk insights, and report scanning flows.
+- Express API documentation at `/api-docs` and a database health endpoint at `/api/health`.
 
-*   **Multi-Model AI Gateway:** A resilient `aiService` architecture prioritizing OpenAI -> Groq (`llama-3.1-8b-instant`) -> Google Gemini. Ensures 100% uptime through graceful degradation to Mock Data if all API quotas become exhausted.
-*   **Comprehensive Health Risk Assessment:** Dynamically scores patient health (0-100) based on age, conditions, allergies, and complex interactions between concurrent prescriptions.
-*   **Intelligent Missed Dose Recovery:** AI-driven specific advice to clinically manage missed medication doses (Skip, Adjust Next Dose, or Take Now).
-*   **Digital Health Twin Simulation:** Predicts a patient's energy levels, side effects, and risks mapped over an entire 24-hour cycle.
-*   **Medication Adherence Coach:** Observes patterns in user logs and outputs direct motivational coaching to rebuild habit streaks.
-*   **Medical Report Scanner (OCR + AI):** Scans uploads of prescriptions or medical records, extracts structural schema data, and returns a simplistic translated `aiSummary`.
-*   **Notification Engine:** Automated scheduling for UI alerts ensuring users consume upcoming doses and review their specific daily health summaries.
-*   **Premium Web Aesthetic:** Constructed utilizing standard modern framework components, Framer Motion for complex micro-animations, styling utilities, and dynamic dashboards featuring interactive SVG heatmaps.
+## Technology and architecture
 
----
+- **Client:** React 19, Vite, React Router, Axios, Tailwind CSS, Recharts.
+- **API:** Node.js, Express 5, Mongoose, JWT, bcrypt.
+- **Database:** MongoDB.
+- **Optional integrations:** OpenAI, Google Gemini, Groq, and SMTP for configured AI and notification features.
 
-## 🛠 Tech Stack
-*   **Frontend:** React (Vite), Tailwind CSS, Framer Motion, Lucide Icons, Axios.
-*   **Backend:** Node.js, Express.js, Mongoose.
-*   **Database:** MongoDB.
-*   **AI Frameworks:** `@google/genai`, `openai` SDK mapped directly to OpenAI and Groq APIs.
+The React client calls the Express REST API. Express authenticates protected requests, validates and persists data through Mongoose models, and returns JSON responses. MongoDB stores users, medications, profiles, reminders, and application history.
 
----
+```text
+client (React/Vite)  ── /api proxy ──>  server (Express)  ── Mongoose ──> MongoDB
+```
 
-## 🗄️ Database Setup
+## Requirements
 
-Ensure a local instance of MongoDB is running on `mongodb://localhost:27017/` prior to initialization (or supply an external cluster URI in the `.env` strings). The Mongoose models natively generate the following schemas:
+- Node.js 20 or later and npm.
+- A MongoDB instance, local or hosted.
+- Optional provider keys for AI features. The app can run without AI keys; those integrations may be unavailable or use the configured fallback behavior.
 
-1.  **Users:** Stores securely hashed (bcrypt) user credentials and JWT authenticators.
-2.  **HealthProfiles:** Retains physical metric history: user age, weight, active conditions, and allergy limitations.
-3.  **Medications:** Extrapolates prescription configurations, strict dosages, tracked missed doses, and specific timing requirements.
-4.  **AIReports / AIResults:** Persists generated AI responses (calculated risk metrics, interactions, tips) ensuring analytical guidance acts as a historical log block for tracking overall trend progress.
+## Setup
 
----
+1. Clone the repository and configure the API:
 
-## 🌐 API Endpoints
-
-### 🔐 Authentication (`/api/auth`)
-*   `POST /register` - Provision a new patient account.
-*   `POST /login` - Verify credentials & generate Bearer token.
-
-### 💊 Meds & User Profile (`/api/medications` | `/api/reminders`)
-*   `GET /api/medications` - Retrieve all user's bound medications.
-*   `POST /api/medications` - Add a new medication mapping.
-*   `PUT /api/medications/:id` - Update current medication tracking parameters.
-*   `DELETE /api/medications/:id` - Remove medication from the patient context.
-*   `POST /api/reminders/send` - Transmit real-time patient reminders.
-
-### 🧠 AI Gateway (`/api/ai/*`)
-Requires a verified Bearer JWT Authorization token.
-*   `POST /risk-score`: Computes health interactions resulting in a `safe|moderate|high|critical` categorization.
-*   `POST /full-analysis`: Deep analysis evaluating specific interactions, schedule tracking limits, and lifestyle tips dependent on active `Medications`.
-*   `POST /daily-summary`: Returns a short narrative brief factoring in missed doses and schedule optimization.
-*   `POST /missed-dose`: Advises users based strictly on hours elapsed (`action`, `adjusted_timing`, warnings).
-*   `POST /adherence-coach`: Assesses recent streak behavior to output customized coaching insight arrays.
-*   `POST /mark-taken`: Increments active streaks natively within the tracking module.
-*   `GET /history`: Dumps the historical timeline of saved AI logs allowing the UI to display progression tracking.
-
----
-
-## 💻 Installation & Environment Setup
-
-1. **Clone the repository into a local working directory.**
-
-2. **Configure Node Backend:**
    ```bash
    cd server
    npm install
    ```
 
-3. **Secure Environment Variables:**
-   Initialize `.env` exclusively inside the `/server` directory utilizing the following variables:
+2. Create `server/.env` (never commit this file):
+
    ```env
-   # d:\Generative_AI\server\.env
    PORT=5000
    NODE_ENV=development
-   MONGODB_URI=mongodb://localhost:27017/
-   JWT_SECRET=super_secret_jwt_key_here
-   
-   # AI Service Keys
-   OPENAI_API_KEY=your_openai_key
-   GEMINI_API_KEY=your_gemini_key
-   GROQ_API_KEY=your_groq_key
-   
-   # Transport/Mailer (For Notifications)
-   SMTP_HOST=smtp.ethereal.email
-   SMTP_USER=dummy_user@ethereal.email
-   SMTP_PASS=dummy_pass
+   MONGODB_URI=mongodb://127.0.0.1:27017/mediguide
+   JWT_SECRET=replace-with-a-long-random-secret
+   # Optional AI providers
+   OPENAI_API_KEY=
+   GEMINI_API_KEY=
+   GROQ_API_KEY=
+   # Optional email reminders
+   SMTP_HOST=
+   SMTP_USER=
+   SMTP_PASS=
    ```
 
-4. **Initialize Frontend Client Build:**
+3. Install and run the client in a second terminal:
+
    ```bash
-   cd ../client
+   cd client
    npm install
-   ```
-
-5. **Engage Application Stack:**
-   From the `/server` baseline directory, boot the monolithic concurrent script:
-   ```bash
    npm run dev
    ```
-   **Express.js hooks immediately onto port 5000**, whilst the compiled **Vite.js client establishes itself on port `5173`**. Access the platform over `http://localhost:5173`.
+
+4. Run the API in the first terminal:
+
+   ```bash
+   cd server
+   npm run dev
+   ```
+
+Open the Vite URL printed in the client terminal (normally `http://localhost:5173`). The API listens on port 5000. The Vite development proxy forwards `/api` requests to it. For production, configure the frontend URL and API deployment separately; `FRONTEND_URL` is used by the server's production CORS policy.
+
+## Verification
+
+From `client/`, run:
+
+```bash
+npm run lint
+npm run build
+```
+
+From `server/`, run `node --check routes/medications.js` for the medication route syntax check and `npm start` to start the API. Visit `/api/health` to inspect API and MongoDB connection status. Manually verify the main flows by registering, adding/updating/removing a medication, and confirming the list refreshes. A running MongoDB instance is required for account and persistence workflows.
+
+Known limitations: this project does not currently include an automated end-to-end test suite. AI outputs can be wrong and should not be used for treatment decisions. Email reminders require SMTP configuration, and AI flows require a configured provider to use external models.
+
+## Screenshots and demo
+
+Run the app using the setup steps above to view the dashboard and medication workflows. No hosted demo or checked-in screenshots are available yet.
+
+## AI development experience: Code0
+
+The assessment requires Code0 VS Code Extension activities. Code0 was not available in the development environment used for this workspace, so no Code0-assisted actions are claimed here. Before submission, use the extension and replace this note with a truthful activity record. Record 3–5 tasks with the prompt/action, Code0's contribution, what you independently inspected or ran, and the resulting change. Suitable tasks to document after performing them include:
+
+1. Ask Code0 to explain the medication API/model flow; verify the route, schema, and request/response behavior in the source.
+2. Ask Code0 to review medication update validation; inspect the allowlisted update fields and try invalid and unauthorized payloads.
+3. Ask Code0 to help trace a frontend API error; reproduce the workflow and verify the fix in the browser and API response.
+4. Ask Code0 to review the setup guide; compare every command and environment variable with the actual package scripts and server configuration.
+
+These are suggested activities, not claims that they have already been performed.
+
+## Repository
+
+Repository: https://github.com/Om7972/Generative_AI (confirm public visibility before submitting). No separate hosted demonstration is currently configured.
