@@ -143,22 +143,22 @@ const AICoach = () => {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
         <div>
-          <h1 className="text-4xl font-black text-white flex items-center gap-3 tracking-tight">
-            <span className="p-3 bg-blue-600/20 rounded-2xl text-blue-500">
+          <h1 className="text-4xl font-black text-slate-900 dark:text-white flex items-center gap-3 tracking-tight">
+            <span className="p-3 bg-blue-600/10 dark:bg-blue-600/20 rounded-2xl text-blue-600 dark:text-blue-500">
               <Sparkles size={32} />
             </span>
             AI Health Coach
           </h1>
-          <p className="text-slate-400 mt-2 font-medium">
+          <p className="text-slate-600 dark:text-slate-400 mt-2 font-medium">
             Personalized, context-aware support for your medication journey.
           </p>
         </div>
 
-        <div className="flex bg-slate-900/50 p-1.5 rounded-2xl border border-slate-800 self-start md:self-center">
+        <div className="flex bg-white/95 dark:bg-slate-900/50 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 self-start md:self-center shadow-sm">
           <button
             onClick={() => setActiveTab('chat')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
-              activeTab === 'chat' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
+              activeTab === 'chat' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <MessageCircle size={18} />
@@ -167,7 +167,7 @@ const AICoach = () => {
           <button
             onClick={() => setActiveTab('brief')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
-              activeTab === 'brief' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
+              activeTab === 'brief' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <LayoutDashboard size={18} />
@@ -176,7 +176,7 @@ const AICoach = () => {
           <button
             onClick={() => setActiveTab('insights')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all ${
-              activeTab === 'insights' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
+              activeTab === 'insights' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <TrendingUp size={18} />
@@ -189,26 +189,26 @@ const AICoach = () => {
         {/* Main Content Area */}
         <div className="lg:col-span-2">
           {activeTab === 'chat' && (
-            <div className="flex flex-col h-[700px] bg-slate-900/40 backdrop-blur-md rounded-3xl border border-slate-800 overflow-hidden shadow-2xl">
+            <div className="flex flex-col h-[700px] bg-white/95 dark:bg-slate-900/40 backdrop-blur-md rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl">
               {/* Chat Header */}
-              <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+              <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/90 dark:bg-slate-900/60">
                 <div className="flex items-center gap-3">
                   <div className="relative">
                     <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white shadow-inner">
                       <Bot size={22} />
                     </div>
-                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-slate-900" />
+                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-slate-900" />
                   </div>
                   <div>
-                    <h3 className="text-white font-bold leading-none">MediCoach</h3>
-                    <span className="text-green-500 text-[10px] font-bold uppercase tracking-wider">Online</span>
+                    <h3 className="text-slate-900 dark:text-white font-bold leading-none">MediCoach</h3>
+                    <span className="text-green-600 dark:text-green-500 text-[10px] font-bold uppercase tracking-wider">Online</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={fetchHistory} className="p-2 text-slate-400 hover:text-white transition-colors">
+                  <button onClick={fetchHistory} className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                     <History size={18} />
                   </button>
-                  <button className="p-2 text-slate-400 hover:text-white transition-colors">
+                  <button className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                     <RefreshCw size={18} />
                   </button>
                 </div>
@@ -218,12 +218,12 @@ const AICoach = () => {
               <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-hide">
                 {messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center space-y-4 px-10">
-                    <div className="p-6 bg-blue-600/10 rounded-full text-blue-500">
+                    <div className="p-6 bg-blue-600/10 rounded-full text-blue-600 dark:text-blue-500">
                       <Bot size={48} />
                     </div>
                     <div>
-                      <h4 className="text-xl font-bold text-white mb-2">Hello, {user.name}!</h4>
-                      <p className="text-slate-400">
+                      <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Hello, {user?.displayName || user?.username || 'there'}!</h4>
+                      <p className="text-slate-600 dark:text-slate-400">
                         I'm your personal health assistant. How are you feeling today? 
                         Select your mood below and let's talk about your medications.
                       </p>
@@ -251,7 +251,7 @@ const AICoach = () => {
               </div>
 
               {/* Chat Input */}
-              <div className="p-6 bg-slate-900/60 border-t border-slate-800">
+              <div className="p-6 bg-slate-50/90 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800">
                 {messages.length > 0 && (
                    <div className="mb-4">
                      <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Current Mood</p>
@@ -264,13 +264,13 @@ const AICoach = () => {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask anything about your health..."
-                    className="w-full bg-slate-800/50 border border-slate-700 text-white rounded-2xl py-4 pl-6 pr-14 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
+                    className="w-full bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-2xl py-4 pl-6 pr-14 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
                   />
                   <button
                     type="submit"
                     disabled={loading || !input.trim()}
                     className={`absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-xl transition-all ${
-                      input.trim() ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-slate-700 text-slate-500 cursor-not-allowed'
+                      input.trim() ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                     }`}
                   >
                     <Send size={20} />
@@ -480,15 +480,15 @@ const AICoach = () => {
             <ul className="space-y-4">
               <li className="flex gap-3">
                 <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-2 flex-shrink-0" />
-                <p className="text-sm text-slate-400">Be specific about symptoms or how you're feeling.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">Be specific about symptoms or how you're feeling.</p>
               </li>
               <li className="flex gap-3">
                 <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-2 flex-shrink-0" />
-                <p className="text-sm text-slate-400">Ask about food interactions or side effects.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">Ask about food interactions or side effects.</p>
               </li>
               <li className="flex gap-3">
                 <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-2 flex-shrink-0" />
-                <p className="text-sm text-slate-400">Update your mood for more personalized advice.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">Update your mood for more personalized advice.</p>
               </li>
             </ul>
           </CoachCard>
@@ -498,14 +498,14 @@ const AICoach = () => {
               <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white mb-4 shadow-2xl shadow-blue-500/20">
                 <Bot size={48} />
               </div>
-              <h4 className="text-xl font-bold text-white">MediCoach AI</h4>
-              <p className="text-slate-400 text-sm mt-1 uppercase font-bold tracking-widest ring-1 ring-slate-800 px-3 py-1 rounded-full">Pro Assistant</p>
+              <h4 className="text-xl font-bold text-slate-900 dark:text-white">MediCoach AI</h4>
+              <p className="text-slate-600 dark:text-slate-400 text-sm mt-1 uppercase font-bold tracking-widest ring-1 ring-slate-200 dark:ring-slate-800 px-3 py-1 rounded-full">Pro Assistant</p>
               <div className="mt-6 w-full space-y-2">
                 <div className="flex justify-between text-xs font-bold text-slate-500">
                   <span>SYSTEM TRUST</span>
-                  <span className="text-blue-500">98%</span>
+                  <span className="text-blue-600 dark:text-blue-500">98%</span>
                 </div>
-                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
                   <div className="bg-blue-500 h-full w-[98%]" />
                 </div>
               </div>

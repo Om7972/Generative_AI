@@ -1,4 +1,5 @@
 const { OpenAI } = require("openai");
+const { GoogleGenAI } = require("@google/genai");
 const { z } = require("zod");
 const logger = require("../utils/logger");
 const CoachConversation = require("../models/CoachConversation");
@@ -8,6 +9,7 @@ const Adherence = require("../models/Adherence");
 const User = require("../models/User");
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "dummy" });
+const gemini = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "dummy" });
 const groqClient = new OpenAI({ 
   baseURL: "https://api.groq.com/openai/v1", 
   apiKey: process.env.GROQ_API_KEY || "dummy" 
@@ -29,7 +31,7 @@ async function callChatAI(systemPrompt, userPrompt, schema) {
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
+      model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
@@ -55,8 +57,21 @@ async function callChatAI(systemPrompt, userPrompt, schema) {
       const parsed = JSON.parse(groqResponse.choices[0].message.content);
       return schema.parse(parsed);
     } catch (groqError) {
-      logger.error(`AI Coach Groq failed: ${groqError.message}`);
-      throw groqError;
+      logger.warn(`AI Coach Groq failed: ${groqError.message}. Trying Gemini...`);
+      try {
+        if (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "your_gemini_api_key_here") {
+          const geminiRes = await gemini.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: `${systemPrompt}\n\nUser request:\n${userPrompt}`,
+            config: { responseMimeType: "application/json" },
+          });
+          const parsed = JSON.parse(geminiRes.text);
+          return schema.parse(parsed);
+        }
+      } catch (geminiError) {
+        logger.warn(`AI Coach Gemini failed: ${geminiError.message}. Using safe fallback.`);
+      }
+      return null;
     }
   }
 }
@@ -104,16 +119,18 @@ async function getCoachChatResponse(userId, userMessage, mood = 'neutral') {
     "motivation": "one-line motivational quote or encouragement"
   }`;
 
+  const fallbackChat = {
+    message: `I'm here to help you stay on track with your ${medications.length} active medication(s). Since you're feeling ${mood}, focus on steady hydration and taking your scheduled doses on time. For specific symptom changes, consult your clinician or pharmacist.`,
+    tips: ["Keep water nearby for scheduled doses", "Review your evening schedule in the Calendar tab"],
+    warnings: totalMissed > 0 ? [`You have ${totalMissed} recorded missed dose(s) — check Missed Dose Recovery if needed.`] : ["Do not double up on missed doses without medical advice"],
+    motivation: "Consistency beats perfection — one dose at a time!"
+  };
+
   if (isMockMode()) {
-    return {
-      message: `[MOCK] Hey there! As your Health Coach, I'm here to support you. Since you're feeling ${mood}, I want to remind you that staying consistent with your ${medications.length} medications is key to feeling your best.`,
-      tips: ["Stay hydrated", "Take a short walk"],
-      warnings: ["Don't skip your evening dose"],
-      motivation: "Small steps lead to big changes!"
-    };
+    return fallbackChat;
   }
 
-  return await callChatAI(systemPrompt, userMessage, coachResponseSchema);
+  return (await callChatAI(systemPrompt, userMessage, coachResponseSchema)) || fallbackChat;
 }
 
 async function generateDailyBriefing(userId) {
@@ -141,14 +158,16 @@ async function generateDailyBriefing(userId) {
     "tips": ["Lifestyle tip for today"]
   }`;
 
+  const fallbackBrief = {
+    title: "Your Health Today",
+    summary: `You currently have ${medications.length} active medication(s) scheduled today. Staying consistent with your intake times helps keep your regimen balanced.`,
+    schedule_highlights: medications.map(m => `${m.name} (${m.dosage}) at ${m.timeOfIntake || 'scheduled time'}`),
+    risks: totalMissed > 0 ? [`${totalMissed} missed dose(s) recorded — review recovery guidance if behind schedule.`] : ["No acute adherence risks flagged in local schedule"],
+    tips: ["Drink 2L of water today", "Keep medications in a visible daily spot"]
+  };
+
   if (isMockMode()) {
-    return {
-      title: "Your Health Today",
-      summary: "You have a busy day ahead. Staying on top of your meds will keep your energy levels stable.",
-      schedule_highlights: medications.map(m => `${m.name} at ${m.timeOfIntake || 'scheduled time'}`),
-      risks: ["Minor fatigue possible if doses are missed"],
-      tips: ["Drink 2L of water today"]
-    };
+    return fallbackBrief;
   }
 
   const briefSchema = z.object({
@@ -159,7 +178,7 @@ async function generateDailyBriefing(userId) {
     tips: z.array(z.any()).transform(arr => arr.map(a => typeof a === 'string' ? a : JSON.stringify(a))),
   });
 
-  const parsed = await callChatAI(systemPrompt, "Generate my daily health briefing.", briefSchema);
+  const parsed = (await callChatAI(systemPrompt, "Generate my daily health briefing.", briefSchema)) || fallbackBrief;
 
   // Save to DailySummary for persistence
   try {
@@ -217,14 +236,21 @@ async function analyzeHabits(userId) {
     "longestStreak": ${Number(user?.longestStreak || 0)}
   }`;
 
+  const fallbackHabits = {
+    insights: [
+      adherence.length > 0
+        ? `Tracked ${adherence.length} recent adherence log(s) across your active schedule.`
+        : "Start marking daily doses as taken to build your adherence trend.",
+      "Morning doses are easiest to pair with breakfast or brushing teeth."
+    ],
+    improvement_plan: "Pair each scheduled medication time with a consistent daily cue and enable reminders for evening doses.",
+    streak_info: `Current streak: ${user?.streakCount || 0} day(s) (Best: ${user?.longestStreak || 0} day(s)).`,
+    streakCount: user?.streakCount || 0,
+    longestStreak: user?.longestStreak || 0
+  };
+
   if (isMockMode()) {
-    return {
-      insights: ["You're very consistent with morning doses!", "Evening doses are sometimes 1-2 hours late."],
-      improvement_plan: "Try setting an alarm for 8 PM to ensure you don't miss your evening medication.",
-      streak_info: `You're doing great with a ${user?.streakCount || 0}-day streak! Keep it up.`,
-      streakCount: user?.streakCount || 0,
-      longestStreak: user?.longestStreak || 0
-    };
+    return fallbackHabits;
   }
 
   const habitSchema = z.object({
@@ -235,7 +261,7 @@ async function analyzeHabits(userId) {
     longestStreak: z.coerce.number().catch(user?.longestStreak || 0),
   });
 
-  return await callChatAI(systemPrompt, "Analyze my health habits.", habitSchema);
+  return (await callChatAI(systemPrompt, "Analyze my health habits.", habitSchema)) || fallbackHabits;
 }
 
 module.exports = {

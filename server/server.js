@@ -112,8 +112,10 @@ if (process.env.MONGODB_URI) {
     .connect(process.env.MONGODB_URI)
     .then(() => {
       logger.info("Connected securely to MongoDB");
-      // Initialize cron jobs after DB connection
-      initCronJobs();
+      // Initialize cron jobs only when running as a standalone server process
+      if (require.main === module) {
+        initCronJobs();
+      }
     })
     .catch((err) => logger.error(`MongoDB Connect Failure: ${err.message}`));
 } else {
